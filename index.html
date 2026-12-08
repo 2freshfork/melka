@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101113" />
+    <meta name="description" content="melka — игровой лаунчер для твоих миров Minecraft. Уже можно попробовать в бета-версии." />
+    <title>melka — игра начинается здесь</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "DM Sans", sans-serif;
+        color: #f5f6f5;
+        background: #101113;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --bg: #101113;
+        --surface: #181a1b;
+        --surface-raised: #202322;
+        --border: #303433;
+        --muted: #a7aaa8;
+        --accent: #31c719;
+        --accent-soft: #a3ed93;
+      }
+
+      * { box-sizing: border-box; }
+      html { min-width: 320px; scroll-behavior: smooth; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--bg); }
+      body, button, a { font-family: "DM Sans", sans-serif; }
+      button, a { color: inherit; }
+      button { cursor: pointer; }
+      a { text-decoration: none; }
+      button:focus-visible, a:focus-visible { outline: 2px solid var(--accent-soft); outline-offset: 4px; }
+      ::selection { color: #101113; background: #a3ed93; }
+
+      .site-header {
+        position: fixed;
+        z-index: 20;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 clamp(22px, 6vw, 92px);
+        border-bottom: 1px solid #ffffff0b;
+        background: #101113d9;
+        backdrop-filter: blur(18px);
+      }
+      .brand { display: inline-flex; align-items: center; gap: 11px; font: 800 21px Manrope, sans-serif; letter-spacing: -.8px; }
+      .brand-mark { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 11px; background: #328323; color: white; font: 800 24px Manrope, sans-serif; }
+      .nav { display: flex; align-items: center; gap: clamp(18px, 3vw, 42px); }
+      .nav-link { position: relative; padding: 8px 0; border: 0; background: none; color: #b6b9b7; font-size: 13px; transition: color .2s ease; }
+      .nav-link::after { position: absolute; right: 0; bottom: 1px; left: 0; height: 2px; border-radius: 3px; background: var(--accent); content: ""; transform: scaleX(0); transition: transform .2s ease; }
+      .nav-link:hover, .nav-link.active { color: #fff; }
+      .nav-link.active::after { transform: scaleX(1); }
+      .header-download, .button-primary {
+        display: inline-flex;
+        min-height: 42px;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 0 19px;
+        border: 1px solid #4ee33655;
+        border-radius: 8px;
+        background: #269d12;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+      }
+      .header-download:hover, .button-primary:hover { transform: translateY(-2px); background: #30b619; box-shadow: 0 7px 26px #35d71d30; }
+      .icon { font-size: 17px; line-height: 1; }
+      .menu-toggle { display: none; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); font-size: 19px; }
+
+      main { min-height: 100vh; padding-top: 76px; }
+      .page { display: none; min-height: calc(100vh - 76px); }
+      .page.active { display: block; animation: page-in .48s cubic-bezier(.2,.8,.2,1) both; }
+      @keyframes page-in { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+      .hero {
+        position: relative;
+        display: flex;
+        min-height: min(760px, calc(100vh - 76px));
+        align-items: center;
+        overflow: hidden;
+        padding: 80px clamp(24px, 10vw, 150px) 118px;
+        isolation: isolate;
+        background: #303630;
+      }
+      .hero::before {
+        position: absolute;
+        z-index: -2;
+        inset: -2%;
+        background: url("launcher_prev/assets/image.png") center 48% / cover no-repeat;
+        content: "";
+        animation: landscape 34s ease-in-out infinite alternate;
+      }
+      @keyframes landscape { to { transform: scale(1.07) translate(-.5%, -.4%); } }
+      .hero::after { position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #0d100fe8 0%, #0d100fc4 37%, #0d100f45 76%, #0d100f2a), linear-gradient(0deg, #101113e8 0%, transparent 36%); content: ""; }
+      .hero-content { width: min(680px, 100%); animation: copy-in .7s .08s both; }
+      @keyframes copy-in { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+      .beta-pill { display: inline-flex; align-items: center; gap: 9px; padding: 8px 12px; border: 1px solid #ffffff25; border-radius: 99px; background: #1115128c; color: #e7e9e7; font-size: 11px; backdrop-filter: blur(10px); }
+      .beta-dot { width: 7px; height: 7px; border-radius: 50%; background: #8bdb74; box-shadow: 0 0 12px #80d873; animation: pulse 2s infinite; }
+      @keyframes pulse { 50% { box-shadow: 0 0 0 5px #80d87318; } }
+      h1, h2, h3, p { margin-top: 0; }
+      .hero h1 { margin: 24px 0 15px; font: 800 clamp(48px, 8vw, 90px)/.98 Manrope, sans-serif; letter-spacing: -.075em; }
+      .hero h1 span { color: #9ce98b; }
+      .hero-copy { max-width: 470px; margin-bottom: 29px; color: #e1e4e0; font-size: clamp(15px, 1.5vw, 18px); line-height: 1.7; }
+      .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+      .hero-actions .button-primary { min-height: 51px; padding: 0 24px; border-radius: 10px; font-size: 15px; }
+      .button-ghost { display: inline-flex; min-height: 48px; align-items: center; gap: 9px; padding: 0 17px; border: 1px solid #ffffff35; border-radius: 9px; background: #1115124d; color: #f1f3f0; font-size: 13px; font-weight: 600; transition: background .2s ease, border-color .2s ease; backdrop-filter: blur(8px); }
+      .button-ghost:hover { border-color: #ffffff70; background: #ffffff13; }
+      .hero-stats { display: flex; flex-wrap: wrap; gap: 31px; margin-top: 52px; }
+      .hero-stat strong { display: block; font: 700 20px Manrope, sans-serif; }
+      .hero-stat span { display: block; margin-top: 4px; color: #c4c9c1; font-size: 11px; }
+      .scroll-hint { position: absolute; right: clamp(24px, 6vw, 88px); bottom: 42px; display: flex; align-items: center; gap: 10px; color: #e0e4dd; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+      .scroll-line { width: 43px; height: 1px; background: #e0e4dd8a; }
+
+      .section { padding: 95px clamp(24px, 9vw, 132px); }
+      .section-dark { background: #141615; }
+      .section-heading { max-width: 620px; margin: 0 auto 43px; text-align: center; }
+      .eyebrow { margin-bottom: 12px; color: #9ce98b; font-size: 10px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+      .section-heading h2, .page-heading h1 { margin-bottom: 12px; font: 700 clamp(29px, 4vw, 43px)/1.15 Manrope, sans-serif; letter-spacing: -.045em; }
+      .section-heading p, .page-heading p { margin-bottom: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+      .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 1080px; margin: 0 auto; }
+      .feature-card { min-height: 190px; padding: 25px; border: 1px solid var(--border); border-radius: 13px; background: #1a1d1b; transition: transform .25s ease, border-color .25s ease, background .25s ease; }
+      .feature-card:hover { transform: translateY(-5px); border-color: #52714c; background: #1e231f; }
+      .feature-icon { display: grid; width: 39px; height: 39px; place-items: center; margin-bottom: 21px; border: 1px solid #78c56926; border-radius: 11px; background: #2b3b28; color: #a3ed93; font-size: 18px; }
+      .feature-card h3 { margin-bottom: 8px; font: 700 16px Manrope, sans-serif; }
+      .feature-card p { margin-bottom: 0; color: #a7aaa8; font-size: 12px; line-height: 1.65; }
+      .cta-strip { display: flex; align-items: center; justify-content: space-between; gap: 25px; max-width: 1080px; margin: 68px auto 0; padding: 28px 32px; border: 1px solid #ffffff12; border-radius: 15px; background: linear-gradient(110deg, #1d281d, #191c1a 72%); }
+      .cta-strip h3 { margin-bottom: 5px; font: 700 18px Manrope, sans-serif; }
+      .cta-strip p { margin: 0; color: #a7aaa8; font-size: 12px; }
+      .button-primary .icon { font-size: 17px; }
+
+      .subpage { min-height: calc(100vh - 76px); padding: 80px clamp(24px, 9vw, 132px) 100px; background: radial-gradient(ellipse at 86% 0%, #20301c58, transparent 38%), #141615; }
+      .page-heading { max-width: 700px; margin-bottom: 45px; }
+      .page-heading h1 { font-size: clamp(34px, 5vw, 54px); }
+      .world-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(260px, .75fr); gap: 22px; max-width: 1080px; margin: 0 auto; }
+      .world-preview { position: relative; min-height: 425px; overflow: hidden; border: 1px solid #ffffff16; border-radius: 16px; background: #202322; }
+      .world-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .25s ease, transform .7s ease; }
+      .world-preview:hover img { transform: scale(1.035); }
+      .world-preview::after { position: absolute; inset: 40% 0 0; background: linear-gradient(0deg, #101113ed, transparent); content: ""; }
+      .world-caption { position: absolute; z-index: 1; right: 25px; bottom: 23px; left: 25px; }
+      .world-caption .eyebrow { margin-bottom: 8px; }
+      .world-caption h2 { margin-bottom: 7px; font: 700 26px Manrope, sans-serif; }
+      .world-caption p { max-width: 520px; margin-bottom: 0; color: #d3d7d1; font-size: 12px; line-height: 1.6; }
+      .world-picker { display: grid; align-content: start; gap: 10px; }
+      .world-option { display: flex; align-items: center; gap: 13px; padding: 12px; border: 1px solid var(--border); border-radius: 11px; background: #1b1e1c; text-align: left; transition: border-color .2s, background .2s, transform .2s; }
+      .world-option:hover { transform: translateX(3px); border-color: #546650; }
+      .world-option.active { border-color: #65b852; background: #222b21; }
+      .world-thumb { width: 68px; height: 55px; flex: 0 0 auto; overflow: hidden; border-radius: 7px; background: #323632; }
+      .world-thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .world-option strong, .world-option small { display: block; }
+      .world-option strong { margin-bottom: 4px; font-size: 12px; }
+      .world-option small { color: #969b96; font-size: 10px; }
+      .world-option .icon { margin-left: auto; color: #9ce98b; }
+
+      .feature-builder { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; max-width: 900px; }
+      .builder-panel { padding: 25px; border: 1px solid var(--border); border-radius: 13px; background: #1a1d1b; }
+      .builder-panel h2 { margin-bottom: 7px; font: 700 18px Manrope, sans-serif; }
+      .builder-panel > p { margin-bottom: 21px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      .choice-group { display: flex; flex-wrap: wrap; gap: 8px; }
+      .choice { padding: 9px 13px; border: 1px solid #383d39; border-radius: 8px; background: #151716; color: #b9bdb9; font-size: 12px; transition: all .2s; }
+      .choice:hover { border-color: #66745f; color: #fff; }
+      .choice.selected { border-color: #63b74f; background: #283426; color: #b7f1a9; }
+      .build-result { display: flex; min-height: 197px; flex-direction: column; justify-content: space-between; padding: 22px; border: 1px solid #42613c; border-radius: 11px; background: radial-gradient(ellipse at top right, #344d2d, #1d241d 72%); }
+      .build-result small { color: #b9c9b3; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+      .build-result strong { display: block; margin-top: 8px; font: 700 26px Manrope, sans-serif; }
+      .build-result p { margin: 7px 0 0; color: #c0c8bd; font-size: 11px; line-height: 1.6; }
+      .faq-list { max-width: 900px; margin-top: 25px; }
+      details { border-bottom: 1px solid #303433; }
+      summary { padding: 18px 0; cursor: pointer; font-size: 13px; font-weight: 600; list-style: none; }
+      summary::-webkit-details-marker { display: none; }
+      summary::after { float: right; color: #9ce98b; content: "+"; font-size: 18px; line-height: 14px; }
+      details[open] summary::after { content: "−"; }
+      details p { max-width: 650px; margin: -4px 0 18px; color: #a7aaa8; font-size: 12px; line-height: 1.7; }
+
+      .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; max-width: 1000px; }
+      .about-card { padding: 26px; border: 1px solid var(--border); border-radius: 13px; background: #1a1d1b; }
+      .about-card h2 { margin-bottom: 10px; font: 700 18px Manrope, sans-serif; }
+      .about-card p { margin-bottom: 0; color: #a7aaa8; font-size: 12px; line-height: 1.75; }
+      .roadmap { display: grid; gap: 0; margin-top: 19px; }
+      .roadmap-item { position: relative; display: grid; grid-template-columns: 18px 1fr; gap: 12px; padding-bottom: 21px; }
+      .roadmap-item:not(:last-child)::before { position: absolute; top: 16px; bottom: 0; left: 6px; width: 1px; background: #3b4738; content: ""; }
+      .roadmap-dot { z-index: 1; width: 13px; height: 13px; margin-top: 3px; border: 2px solid #75c965; border-radius: 50%; background: #1a1d1b; }
+      .roadmap-item strong { display: block; margin-bottom: 4px; font-size: 12px; }
+      .roadmap-item span { color: #989d98; font-size: 11px; line-height: 1.5; }
+      .quiz { max-width: 1000px; margin-top: 18px; }
+      .quiz-choices { display: flex; flex-wrap: wrap; gap: 9px; margin: 17px 0 13px; }
+      .quiz-result { min-height: 24px; margin: 0; color: #a3ed93; font-size: 12px; }
+
+      .site-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 28px clamp(24px, 9vw, 132px); border-top: 1px solid #ffffff0d; background: #101113; color: #898e89; font-size: 11px; }
+      .footer-brand { color: #e3e6e2; font: 700 14px Manrope, sans-serif; }
+      .footer-note { color: #a3ed93; }
+
+      @media (max-width: 760px) {
+        .site-header { height: 66px; padding: 0 20px; }
+        main { padding-top: 66px; }
+        .nav { position: absolute; top: 65px; right: 0; left: 0; display: none; align-items: stretch; gap: 3px; padding: 10px 20px 16px; border-bottom: 1px solid var(--border); background: #101113f5; }
+        .nav.open { display: grid; animation: page-in .2s ease both; }
+        .nav-link { padding: 12px 4px; text-align: left; }
+        .nav-link::after { right: auto; width: 38px; }
+        .header-download { min-height: 37px; margin-left: auto; padding: 0 12px; font-size: 11px; }
+        .menu-toggle { display: block; margin-left: 9px; }
+        .hero { min-height: min(720px, calc(100svh - 66px)); padding: 65px 25px 103px; }
+        .hero::after { background: linear-gradient(90deg, #0d100fc9, #0d100f52), linear-gradient(0deg, #101113ee 0%, transparent 48%); }
+        .hero-stats { gap: 22px; margin-top: 38px; }
+        .hero-stat strong { font-size: 17px; }
+        .scroll-hint { display: none; }
+        .section { padding: 72px 22px; }
+        .feature-grid { grid-template-columns: 1fr; }
+        .feature-card { min-height: auto; }
+        .cta-strip { align-items: flex-start; flex-direction: column; margin-top: 42px; padding: 24px; }
+        .subpage { min-height: calc(100vh - 66px); padding: 64px 22px 76px; }
+        .world-layout, .feature-builder, .about-grid { grid-template-columns: 1fr; }
+        .world-preview { min-height: 320px; }
+        .world-picker { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .world-option { align-items: flex-start; flex-direction: column; gap: 8px; padding: 9px; }
+        .world-thumb { width: 100%; height: 66px; }
+        .world-option .icon { display: none; }
+        .site-footer { align-items: flex-start; flex-direction: column; padding: 24px 22px; }
+      }
+      @media (max-width: 420px) {
+        .brand { gap: 8px; font-size: 18px; }
+        .brand-mark { width: 32px; height: 32px; }
+        .header-download { gap: 5px; padding: 0 9px; }
+        .hero h1 { font-size: 51px; }
+        .world-picker { grid-template-columns: 1fr; }
+        .world-option { align-items: center; flex-direction: row; }
+        .world-thumb { width: 62px; height: 49px; }
+        .hero-stats { gap: 18px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#home" data-page="home" aria-label="melka — на главную">
+        <span class="brand-mark">m</span><span>melka</span>
+      </a>
+      <nav class="nav" id="site-nav" aria-label="Основная навигация">
+        <button class="nav-link active" type="button" data-page="home">Главная</button>
+        <button class="nav-link" type="button" data-page="features">Возможности</button>
+        <button class="nav-link" type="button" data-page="worlds">Миры</button>
+        <button class="nav-link" type="button" data-page="about">О проекте</button>
+      </nav>
+      <a class="header-download" href="https://t.me/melka_launch/2" target="_blank" rel="noopener noreferrer">
+        <span class="icon" aria-hidden="true">↓</span> Скачать
+      </a>
+      <button class="menu-toggle" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">☰</button>
+    </header>
+
+    <main>
+      <section class="page active" id="page-home" aria-labelledby="home-title">
+        <div class="hero">
+          <div class="hero-content">
+            <div class="beta-pill"><span class="beta-dot" aria-hidden="true"></span> Лаунчер находиться в бета-версии</div>
+            <h1 id="home-title">Твой мир.<br /><span>Твои правила.</span></h1>
+            <p class="hero-copy">melka — простой способ запускать Minecraft так, как нравится именно тебе. Выбирай сборку, зови друзей и начинай своё приключение.</p>
+            <div class="hero-actions">
+              <a class="button-primary" href="https://t.me/melka_launch/2" target="_blank" rel="noopener noreferrer"><span class="icon" aria-hidden="true">↓</span> Скачать лаунчер</a>
+              <button class="button-ghost" type="button" data-page="features"><span class="icon" aria-hidden="true">✦</span> Что внутри?</button>
+            </div>
+            <div class="hero-stats" aria-label="Информация о лаунчере">
+              <div class="hero-stat"><strong>Свои сборки</strong><span>Устанавливай в пару кликов</span></div>
+              <div class="hero-stat"><strong>Без лишнего</strong><span>Только то, что нужно</span></div>
+              <div class="hero-stat"><strong>Это бета</strong><span>Развиваем вместе с тобой</span></div>
+            </div>
+          </div>
+          <div class="scroll-hint" aria-hidden="true"><span class="scroll-line"></span> Листай дальше</div>
+        </div>
+        <section class="section section-dark">
+          <div class="section-heading">
+            <p class="eyebrow">Новый уровень удобства</p>
+            <h2>Всё для игры. Ничего лишнего.</h2>
+            <p>Собрали нужные инструменты в одном месте, чтобы путь от идеи до нового мира был короче.</p>
+          </div>
+          <div class="feature-grid">
+            <article class="feature-card"><span class="feature-icon" aria-hidden="true">▦</span><h3>Отдельные сборки</h3><p>Создавай миры под разные версии и не переживай, что моды перемешаются.</p></article>
+            <article class="feature-card"><span class="feature-icon" aria-hidden="true">◇</span><h3>Твои моды — твои правила</h3><p>Подключай Fabric, Forge и другие загрузчики. Включай и отключай моды без суеты.</p></article>
+            <article class="feature-card"><span class="feature-icon" aria-hidden="true">↗</span><h3>Быстрый старт</h3><p>Настрой ник и параметры один раз — и возвращайся в игру, когда захочешь.</p></article>
+          </div>
+          <div class="cta-strip">
+            <div><h3>Готов к новому приключению?</h3><p>Попробуй melka и расскажи, как тебе бета-версия.</p></div>
+            <a class="button-primary" href="https://t.me/melka_launch/2" target="_blank" rel="noopener noreferrer">Скачать <span class="icon" aria-hidden="true">→</span></a>
+          </div>
+        </section>
+      </section>
+
+      <section class="page subpage" id="page-features" aria-labelledby="features-title">
+        <div class="page-heading">
+          <p class="eyebrow">Собери свою игру</p>
+          <h1 id="features-title">Какой мир создадим?</h1>
+          <p>Поиграй с настройками и посмотри, какая сборка подойдёт под твоё настроение. Это не финальная конфигурация — просто немного вдохновения.</p>
+        </div>
+        <div class="feature-builder">
+          <div class="builder-panel">
+            <h2>Выбери настроение</h2>
+            <p>Можно выбрать вариант в каждой категории — результат обновится сразу.</p>
+            <p class="eyebrow">Стиль игры</p>
+            <div class="choice-group" data-group="style">
+              <button class="choice selected" type="button" data-value="Приключение">Приключение</button>
+              <button class="choice" type="button" data-value="Строительство">Строительство</button>
+              <button class="choice" type="button" data-value="Выживание">Выживание</button>
+            </div>
+            <p class="eyebrow" style="margin-top:24px">Загрузчик модов</p>
+            <div class="choice-group" data-group="loader">
+              <button class="choice selected" type="button" data-value="Fabric">Fabric</button>
+              <button class="choice" type="button" data-value="Forge">Forge</button>
+              <button class="choice" type="button" data-value="Vanilla">Vanilla</button>
+            </div>
+          </div>
+          <div class="build-result" aria-live="polite">
+            <div><small>Твой рецепт игры</small><strong id="build-title">Приключение</strong><p id="build-description">Лёгкая сборка на Fabric — самое время отправиться исследовать дальние биомы.</p></div>
+            <a class="button-primary" href="https://t.me/melka_launch/2" target="_blank" rel="noopener noreferrer">Попробовать melka <span class="icon" aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="faq-list">
+          <p class="eyebrow">Коротко о главном</p>
+          <details><summary>Что такое melka?</summary><p>Это игровой лаунчер, который помогает управлять версиями Minecraft, отдельными сборками и модами в одном интерфейсе.</p></details>
+          <details><summary>Что означает бета-версия?</summary><p>Лаунчер ещё развивается. Некоторые функции могут меняться, а обратная связь помогает нам понять, что улучшить в первую очередь.</p></details>
+          <details><summary>Где скачать лаунчер?</summary><p>Кнопка «Скачать» ведёт в Telegram-канал melka, где опубликована ссылка на загрузку.</p></details>
+        </div>
+      </section>
+
+      <section class="page subpage" id="page-worlds" aria-labelledby="worlds-title">
+        <div class="page-heading">
+          <p class="eyebrow">Вдохновение для следующего захода</p>
+          <h1 id="worlds-title">Куда отправимся?</h1>
+          <p>Выбери настроение мира — и устройся поудобнее. Любое большое приключение начинается с одного клика.</p>
+        </div>
+        <div class="world-layout">
+          <div class="world-preview">
+            <img id="world-image" src="launcher_prev/assets/image.png" alt="Вечерний Minecraft-мир с деревом у озера" />
+            <div class="world-caption"><p class="eyebrow" id="world-tag">Тёплый вечер</p><h2 id="world-title">У озера</h2><p id="world-description">Построй домик у воды, зажги фонари и встречай закат в своём темпе.</p></div>
+          </div>
+          <div class="world-picker" aria-label="Выбери мир">
+            <button class="world-option active" type="button" data-world="lake" aria-pressed="true">
+              <span class="world-thumb"><img src="launcher_prev/assets/image.png" alt="" /></span><span><strong>У озера</strong><small>Уютное строительство</small></span><span class="icon" aria-hidden="true">→</span>
+            </button>
+            <button class="world-option" type="button" data-world="castle" aria-pressed="false">
+              <span class="world-thumb"><img src="launcher_prev/assets/image copy.png" alt="" /></span><span><strong>Туманный замок</strong><small>Тихая загадка</small></span><span class="icon" aria-hidden="true">→</span>
+            </button>
+            <button class="world-option" type="button" data-world="rainbow" aria-pressed="false">
+              <span class="world-thumb"><img src="launcher_prev/assets/image copy 2.png" alt="" /></span><span><strong>За радугой</strong><small>Новое приключение</small></span><span class="icon" aria-hidden="true">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="page subpage" id="page-about" aria-labelledby="about-title">
+        <div class="page-heading">
+          <p class="eyebrow">Маленький проект с большими планами</p>
+          <h1 id="about-title">melka — это только начало.</h1>
+          <p>Делаем лаунчер, которым приятно пользоваться. Сейчас открытая бета — впереди ещё много идей, улучшений и твоих предложений.</p>
+        </div>
+        <div class="about-grid">
+          <article class="about-card">
+            <h2>Путь melka</h2>
+            <p>Мы хотим, чтобы установка сборки не превращалась в отдельное приключение. Поэтому делаем интерфейс понятным, а настройки — доступными без лишних окон.</p>
+            <div class="roadmap">
+              <div class="roadmap-item"><span class="roadmap-dot"></span><div><strong>Основа лаунчера</strong><span>Профили, версии игры и отдельные сборки.</span></div></div>
+              <div class="roadmap-item"><span class="roadmap-dot"></span><div><strong>Открытая бета</strong><span>Проверяем, слушаем отзывы и улучшаем детали.</span></div></div>
+              <div class="roadmap-item"><span class="roadmap-dot"></span><div><strong>Дальше — вместе</strong><span>Новые возможности будут появляться по мере развития проекта.</span></div></div>
+            </div>
+          </article>
+          <article class="about-card quiz">
+            <p class="eyebrow">Мини-тест</p>
+            <h2>Какой ты игрок?</h2>
+            <p>Что первым делом сделаешь в новом мире?</p>
+            <div class="quiz-choices">
+              <button class="choice" type="button" data-quiz="builder">Построю базу</button>
+              <button class="choice" type="button" data-quiz="explorer">Пойду исследовать</button>
+              <button class="choice" type="button" data-quiz="farmer">Посажу огород</button>
+            </div>
+            <p class="quiz-result" id="quiz-result" aria-live="polite">Выбирай — узнаем твой игровой вайб ✦</p>
+          </article>
+        </div>
+        <div class="cta-strip">
+          <div><h3>Залетай в бета-версию</h3><p>Скачай melka по ссылке в Telegram.</p></div>
+          <a class="button-primary" href="https://t.me/melka_launch/2" target="_blank" rel="noopener noreferrer">Скачать <span class="icon" aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <a class="footer-brand" href="#home" data-page="home">melka</a>
+      <span class="footer-note">Лаунчер находиться в бета-версии</span>
+      <span>Сделано для новых миров ✦</span>
+    </footer>
+
+    <script>
+      const nav = document.querySelector("#site-nav");
+      const pages = [...document.querySelectorAll(".page")];
+      const navLinks = [...document.querySelectorAll(".nav-link")];
+      const menuToggle = document.querySelector(".menu-toggle");
+
+      function showPage(name) {
+        const pageName = pages.some((page) => page.id === `page-${name}`) ? name : "home";
+        pages.forEach((page) => {
+          const isActive = page.id === `page-${pageName}`;
+          page.classList.toggle("active", isActive);
+          page.setAttribute("aria-hidden", String(!isActive));
+        });
+        navLinks.forEach((link) => {
+          const isActive = link.dataset.page === pageName;
+          link.classList.toggle("active", isActive);
+          if (isActive) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        });
+        nav.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Открыть меню");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      document.addEventListener("click", (event) => {
+        const pageTarget = event.target.closest("[data-page]");
+        if (pageTarget) {
+          event.preventDefault();
+          showPage(pageTarget.dataset.page);
+          return;
+        }
+        const choice = event.target.closest(".choice[data-value]");
+        if (choice) {
+          const group = choice.closest(".choice-group");
+          group.querySelectorAll(".choice").forEach((item) => item.classList.toggle("selected", item === choice));
+          updateBuild();
+        }
+      });
+
+      menuToggle.addEventListener("click", () => {
+        const isOpen = nav.classList.toggle("open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute("aria-label", isOpen ? "Закрыть меню" : "Открыть меню");
+      });
+
+      const worldContent = {
+        lake: { image: "launcher_prev/assets/image.png", alt: "Вечерний Minecraft-мир с деревом у озера", tag: "Тёплый вечер", title: "У озера", description: "Построй домик у воды, зажги фонари и встречай закат в своём темпе." },
+        castle: { image: "launcher_prev/assets/image copy.png", alt: "Туманный Minecraft-мир с замком и ярким солнцем", tag: "Тихая загадка", title: "Туманный замок", description: "Исследуй старые стены, разгадай тайны руин и посмотри, что скрывает туман." },
+        rainbow: { image: "launcher_prev/assets/image copy 2.png", alt: "Зелёные Minecraft-холмы и радуга над долиной", tag: "Новый горизонт", title: "За радугой", description: "Отправляйся через зелёные долины и найди место, которое захочется назвать домом." },
+      };
+      document.querySelectorAll(".world-option").forEach((option) => {
+        option.addEventListener("click", () => {
+          const world = worldContent[option.dataset.world];
+          document.querySelectorAll(".world-option").forEach((item) => {
+            const selected = item === option;
+            item.classList.toggle("active", selected);
+            item.setAttribute("aria-pressed", String(selected));
+          });
+          const image = document.querySelector("#world-image");
+          image.style.opacity = "0";
+          window.setTimeout(() => {
+            image.src = world.image;
+            image.alt = world.alt;
+            document.querySelector("#world-tag").textContent = world.tag;
+            document.querySelector("#world-title").textContent = world.title;
+            document.querySelector("#world-description").textContent = world.description;
+            image.style.opacity = "1";
+          }, 160);
+        });
+      });
+
+      function updateBuild() {
+        const style = document.querySelector('[data-group="style"] .selected').dataset.value;
+        const loader = document.querySelector('[data-group="loader"] .selected').dataset.value;
+        const descriptions = {
+          "Приключение": `Лёгкая сборка на ${loader} — самое время отправиться исследовать дальние биомы.`,
+          "Строительство": `${loader} и простор для творчества: собери уютную базу или целый город.`,
+          "Выживание": `Вызов принят! ${loader} поможет собрать твой собственный суровый мир.`,
+        };
+        document.querySelector("#build-title").textContent = style;
+        document.querySelector("#build-description").textContent = descriptions[style];
+      }
+
+      const quizAnswers = {
+        builder: "Архитектор! Тебе точно понравится отдельная сборка для больших проектов.",
+        explorer: "Искатель приключений! Пора собирать лёгкий набор и уходить за горизонт.",
+        farmer: "Хранитель уюта! Кажется, твой мир будет самым гостеприимным.",
+      };
+      document.querySelectorAll("[data-quiz]").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll("[data-quiz]").forEach((choice) => choice.classList.toggle("selected", choice === button));
+          document.querySelector("#quiz-result").textContent = quizAnswers[button.dataset.quiz];
+        });
+      });
+    </script>
+  </body>
+</html>
